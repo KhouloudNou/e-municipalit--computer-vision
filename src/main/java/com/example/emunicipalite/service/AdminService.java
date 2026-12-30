@@ -17,4 +17,8 @@ public class AdminService implements IAdminService {
     public Optional<Admin> findByEmail(String email) {
         return adminRepository.findByEmail(email);
     }
+    @Override
+    public boolean existsByEmail(String email) {
+        return adminRepository.existsByEmail(email);
+    }
 }

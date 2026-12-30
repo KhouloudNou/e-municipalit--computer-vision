@@ -7,12 +7,11 @@ import com.example.emunicipalite.service.IServiceCitoyen;
 import com.example.emunicipalite.service.IServiceServiceMuni;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @Controller
@@ -22,27 +21,15 @@ public class CitoyenController {
     private final IServiceCitoyen iServiceCitoyen;
     private final IServiceServiceMuni iServiceServiceMuni;
 
-    private Citoyen getOrCreateCitoyen(OAuth2User oAuth2User) {
-        String email = oAuth2User.getAttribute("email");
-
-        if (!iServiceCitoyen.existsByEmail(email)) {
-            Citoyen newCitoyen = new Citoyen();
-            newCitoyen.setEmail(email);
-            newCitoyen.setNom(oAuth2User.getAttribute("given_name") != null
-                    ? oAuth2User.getAttribute("given_name")
-                    : oAuth2User.getAttribute("name"));
-
-            iServiceCitoyen.save(newCitoyen);
-        }
-
-        return iServiceCitoyen.findByEmail(email);
+    private Citoyen getCitoyen(Principal principal) {
+        return iServiceCitoyen.findByEmail(principal.getName());
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(@AuthenticationPrincipal OAuth2User oAuth2User, Model model) {
-        if (oAuth2User == null) return "redirect:/";
+    public String dashboard(Principal principal, Model model) {
+        if (principal == null) return "redirect:/login";
 
-        Citoyen currentCitoyen = getOrCreateCitoyen(oAuth2User);
+        Citoyen currentCitoyen = getCitoyen(principal);
         CitoyenDashboardDTo dto = iServiceCitoyen.getDashboardStats(currentCitoyen.getEmail());
 
         model.addAttribute("citoyen", dto);
@@ -55,15 +42,15 @@ public class CitoyenController {
 
     @GetMapping("/services")
     public String showAvailableServices(
-            @AuthenticationPrincipal OAuth2User oAuth2User,
+            Principal principal,
             Model model,
             @RequestParam(name = "keyword", defaultValue = "") String keyword,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "6") int size) {
 
-        if (oAuth2User == null) return "redirect:/";
+        if (principal == null) return "redirect:/login";
 
-        Citoyen currentCitoyen = getOrCreateCitoyen(oAuth2User);
+        Citoyen currentCitoyen = getCitoyen(principal);
 
         Page<ServiceMuni> pageServices = iServiceServiceMuni.getAvailableServicesForCitoyen(
                 currentCitoyen.getId(), keyword, page, size
@@ -80,10 +67,10 @@ public class CitoyenController {
 
     @PostMapping("/services/subscribe-more")
     public String subscribeMore(@RequestParam(required = false) List<Long> serviceIds,
-                                @AuthenticationPrincipal OAuth2User oAuth2User) {
-        if (oAuth2User == null) return "redirect:/";
+                                Principal principal) {
+        if (principal == null) return "redirect:/login";
 
-        Citoyen currentCitoyen = getOrCreateCitoyen(oAuth2User);
+        Citoyen currentCitoyen = getCitoyen(principal);
 
         if (serviceIds != null && !serviceIds.isEmpty()) {
             iServiceCitoyen.ajouterAbonnements(currentCitoyen.getId(), serviceIds);

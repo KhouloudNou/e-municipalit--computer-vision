@@ -9,13 +9,13 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.security.Principal;
 import java.time.LocalDateTime;
 
 @Controller
@@ -25,17 +25,15 @@ public class DemandeController {
     private final IDemandeService demandeService;
     private final IServiceCitoyen citoyenService;
 
-
-    private Citoyen getCitoyen(OAuth2User oAuth2User) {
-        String email = oAuth2User.getAttribute("email");
-        return citoyenService.findByEmail(email);
+    private Citoyen getCitoyen(Principal principal) {
+        return citoyenService.findByEmail(principal.getName());
     }
 
     @GetMapping("/nouvelleDemande")
-    public String showForm(@AuthenticationPrincipal OAuth2User oAuth2User, Model model) {
-        if (oAuth2User == null) return "redirect:/";
+    public String showForm(Principal principal, Model model) {
+        if (principal == null) return "redirect:/login";
 
-        Citoyen citoyen = getCitoyen(oAuth2User);
+        Citoyen citoyen = getCitoyen(principal);
         Demande demande = new Demande();
         demande.setService(new ServiceMuni());
         model.addAttribute("demande", demande);
@@ -48,10 +46,10 @@ public class DemandeController {
                        BindingResult bindingResult,
                        @RequestParam("imageFile") MultipartFile imageFile,
                        @RequestParam("pdfFile") MultipartFile pdfFile,
-                       @AuthenticationPrincipal OAuth2User oAuth2User, Model model) {
+                       Principal principal, Model model) {
 
-        if (oAuth2User == null) return "redirect:/";
-        Citoyen citoyen = getCitoyen(oAuth2User);
+        if (principal == null) return "redirect:/login";
+        Citoyen citoyen = getCitoyen(principal);
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("mesServices",
@@ -69,13 +67,13 @@ public class DemandeController {
     }
 
     @GetMapping("/listeDemandes")
-    public String listeDemandes(@AuthenticationPrincipal OAuth2User oAuth2User, Model model,
+    public String listeDemandes(Principal principal, Model model,
                                 @RequestParam(defaultValue = "") String keyword,
                                 @RequestParam(defaultValue = "0") int page,
                                 @RequestParam(defaultValue = "5") int size) {
 
-        if (oAuth2User == null) return "redirect:/";
-        Citoyen citoyen = getCitoyen(oAuth2User);
+        if (principal == null) return "redirect:/login";
+        Citoyen citoyen = getCitoyen(principal);
         Page<Demande> pageDemandes = demandeService.getDemandesByCitoyen(
                 citoyen.getId(), keyword, PageRequest.of(page, size));
 
@@ -87,15 +85,21 @@ public class DemandeController {
     }
 
     @GetMapping("/deleteDemande/{id}")
-    public String delete(@PathVariable Long id) {
-        demandeService.delete(id);
+    public String delete(@PathVariable Long id, Principal principal) {
+        if (principal == null) return "redirect:/login";
+        Citoyen citoyen = getCitoyen(principal);
+        Demande demande = demandeService.findById(id);
+        // sécurité: ken sa7b el demande y9dar yfassakhha
+        if (demande.getCitoyen().getId().equals(citoyen.getId())) {
+            demandeService.delete(id);
+        }
         return "redirect:/listeDemandes";
     }
 
     @GetMapping("/editDemande/{id}")
-    public String editDemande(@PathVariable Long id, @AuthenticationPrincipal OAuth2User oAuth2User, Model model) {
-        if (oAuth2User == null) return "redirect:/";
-        Citoyen citoyen = getCitoyen(oAuth2User);
+    public String editDemande(@PathVariable Long id, Principal principal, Model model) {
+        if (principal == null) return "redirect:/login";
+        Citoyen citoyen = getCitoyen(principal);
         Demande demande = demandeService.findById(id);
         if (!demande.getCitoyen().getId().equals(citoyen.getId())) {
             return "redirect:/listeDemandes";
@@ -107,9 +111,9 @@ public class DemandeController {
     }
 
     @GetMapping("/mesResultats")
-    public String mesResultats(@AuthenticationPrincipal OAuth2User oAuth2User, Model model) {
-        if (oAuth2User == null) return "redirect:/";
-        Citoyen citoyen = getCitoyen(oAuth2User);
+    public String mesResultats(Principal principal, Model model) {
+        if (principal == null) return "redirect:/login";
+        Citoyen citoyen = getCitoyen(principal);
         model.addAttribute("resultats",
                 demandeService.getResultatsParCitoyen(citoyen.getId()));
         return "citoyen/liste-resultats";

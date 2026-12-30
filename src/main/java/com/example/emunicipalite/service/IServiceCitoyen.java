@@ -12,4 +12,5 @@ public interface IServiceCitoyen {
     void ajouterAbonnements(Long citoyenId, List<Long> serviceIds);
     Citoyen findById(Long id);
     CitoyenDashboardDTo getDashboardStats(String email);
+    Citoyen findByIdWithServices(Long id);
 }

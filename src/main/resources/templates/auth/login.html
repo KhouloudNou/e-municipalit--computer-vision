@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion | E-Municipalité</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #101c3a, #283b70, #6554a4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: white;
+            border-radius: 22px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.2);
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            background: #eef0ff;
+            color: #5546a5;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 18px;
+        }
+
+        .form-control {
+            padding: 13px;
+            border-radius: 10px;
+        }
+
+        .form-control:focus {
+            border-color: #6554a4;
+            box-shadow: 0 0 0 .2rem rgba(101,84,164,.15);
+        }
+
+        .btn-login {
+            background: #5546a5;
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .btn-login:hover {
+            background: #40347f;
+            color: white;
+        }
+
+        .auth-link {
+            color: #5546a5;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-card">
+
+    <div class="text-center mb-4">
+        <div class="logo">
+            <i class="bi bi-building"></i>
+        </div>
+
+        <h3 class="fw-bold text-dark">Bienvenue !</h3>
+        <p class="text-secondary mb-0">
+            Connectez-vous à votre espace citoyen
+        </p>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-danger">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        Email ou mot de passe incorrect.
+    </div>
+
+    <div th:if="${param.logout}" class="alert alert-success">
+        <i class="bi bi-check-circle me-2"></i>
+        Déconnexion réussie.
+    </div>
+
+    <div th:if="${success}" class="alert alert-success"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="alert alert-danger"
+         th:text="${error}"></div>
+
+    <form th:action="@{/login}" method="post">
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Adresse email</label>
+
+            <div class="input-group">
+                <span class="input-group-text bg-light">
+                    <i class="bi bi-envelope"></i>
+                </span>
+                <input type="email" name="email"
+                       class="form-control"
+                       placeholder="exemple@email.com"
+                       required>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Mot de passe</label>
+
+            <div class="input-group">
+                <span class="input-group-text bg-light">
+                    <i class="bi bi-lock"></i>
+                </span>
+                <input type="password" name="password"
+                       class="form-control"
+                       placeholder="Votre mot de passe"
+                       required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-login w-100">
+            Se connecter
+            <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+
+    </form>
+
+    <div class="text-center mt-4">
+        <span class="text-secondary">Vous n'avez pas de compte ?</span>
+        <a th:href="@{/register}" class="auth-link">
+            Créer un compte
+        </a>
+    </div>
+
+    <hr class="my-4">
+
+    <p class="text-center text-secondary small mb-0">
+        <i class="bi bi-shield-check me-1"></i>
+        E-Municipalité - Plateforme de services citoyens
+    </p>
+
+</div>
+
+</body>
+</html>
